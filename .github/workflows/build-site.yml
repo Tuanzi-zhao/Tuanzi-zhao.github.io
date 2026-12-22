@@ -1,0 +1,48 @@
+name: build-tree-site
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-site.yml'
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+      - name: build page
+        run: |
+          set -euo pipefail
+          curl -sSL -o /tmp/tree.zip https://github.com/Iris-change/shiguang-christmas-tree/releases/latest/download/shiguang-christmas-tree.zip
+          rm -rf /tmp/src && mkdir -p /tmp/src
+          unzip -q /tmp/tree.zip -d /tmp/src
+          APP=$(find /tmp/src -type d -path '*assets/app' | head -1)
+          test -n "$APP"
+          cp -a "$APP"/. ./
+          sed -i 's#href="/christmas.css"#href="./christmas.css"#; s#"three":"/vendor/#"three":"./vendor/#; s#"three/addons/":"/vendor/#"three/addons/":"./vendor/#; s#src="/app.bundle.js"#src="./app.bundle.js"#' index.html
+      - name: fetch hand runtime and model
+        run: |
+          set -euo pipefail
+          curl -sSL -o /tmp/mp.tgz https://registry.npmmirror.com/@mediapipe/tasks-vision/-/tasks-vision-1.2.3.tgz
+          rm -rf /tmp/mp && mkdir -p /tmp/mp && tar -xzf /tmp/mp.tgz -C /tmp/mp
+          mkdir -p vendor/mediapipe/wasm public/models
+          cp /tmp/mp/package/vision_bundle.mjs vendor/mediapipe/vision_bundle.mjs
+          cp /tmp/mp/package/wasm/vision_wasm_internal.js /tmp/mp/package/wasm/vision_wasm_internal.wasm /tmp/mp/package/wasm/vision_wasm_module_internal.js /tmp/mp/package/wasm/vision_wasm_module_internal.wasm vendor/mediapipe/wasm/
+          for u in https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task https://hf-mirror.com/litert-community/MediaPipe-HandLandmarker-Full/resolve/main/hand_landmarker.task; do
+            if curl -sSL --fail -o public/models/hand_landmarker.task "$u"; then echo "model from $u"; break; fi
+          done
+          test "$(stat -c%s public/models/hand_landmarker.task)" -gt 1000000
+          du -sh vendor/mediapipe public/models
+      - name: commit site to main
+        run: |
+          set -euo pipefail
+          git config user.name "xmas-bot"
+          git config user.email "bot@users.noreply.github.com"
+          printf '.nojekyll\n' > .nojekyll
+          git add -A index.html app.bundle.js christmas.css hand-worker.bundle.js custom-config.json vendor public .nojekyll
+          if git diff --cached --quiet; then echo "no changes"; else git commit -m "publish shiguang xmas tree site"; git push origin HEAD:main; fi
