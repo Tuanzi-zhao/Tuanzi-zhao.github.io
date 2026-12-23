@@ -1,6 +1,10 @@
 @media (max-width: 700px){
   h1{ font-size: 13.5px !important; line-height: 1.5 !important; margin: 0 !important; }
   label.upload-button{ display: none !important; }
+  #photo-status{ display: none !important; }
+  #creator-credit{ display: none !important; }
+  #photo-shortcuts{ margin: 8px 0 0 !important; gap: 10px !important; }
+  #photo-shortcuts button{ width: 46px !important; height: 46px !important; }
 }
 .upload-in-drawer{
   display: flex; align-items: center; justify-content: center; gap: 6px;
@@ -10,3 +14,17 @@
   cursor: pointer; text-align: center; user-select: none;
 }
 .upload-in-drawer:active{ transform: scale(.985); }
+.xmas-hint{
+  position: fixed; left: 14px; bottom: 12px; width: 20px; height: 20px; border-radius: 50%;
+  border: 1px solid rgba(255,255,255,.26); background: rgba(255,255,255,.05);
+  color: rgba(255,255,255,.55); font-size: 12px; line-height: 19px; text-align: center;
+  z-index: 60; cursor: pointer; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+}
+.xmas-hint:active{ background: rgba(255,255,255,.14); }
+.xmas-hint-tip{
+  position: fixed; left: 14px; bottom: 40px; max-width: 236px; padding: 8px 10px; border-radius: 10px;
+  background: rgba(18,18,18,.94); color: #e8dcc2; font-size: 11px; line-height: 1.6;
+  border: 1px solid rgba(255,255,255,.12); box-shadow: 0 8px 24px rgba(0,0,0,.5);
+  z-index: 60; display: none;
+}
+.xmas-hint-tip.on{ display: block; }
