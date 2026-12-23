@@ -25,6 +25,44 @@ jobs:
           test -n "$APP"
           cp -a "$APP"/. ./
           sed -i 's#href="/christmas.css"#href="./christmas.css"#; s#"three":"/vendor/#"three":"./vendor/#; s#"three/addons/":"/vendor/#"three/addons/":"./vendor/#; s#src="/app.bundle.js"#src="./app.bundle.js"#' index.html
+      - name: apply mobile tweaks
+        run: |
+          set -euo pipefail
+          cat > mobile-fix.css <<'CSS'
+          @media (max-width: 700px){
+            h1{ font-size: 13.5px !important; line-height: 1.5 !important; margin: 0 !important; }
+            label.upload-button{ display: none !important; }
+          }
+          .upload-in-drawer{
+            display: flex; align-items: center; justify-content: center; gap: 6px;
+            margin: 4px 0 14px; padding: 11px 16px; border-radius: 12px;
+            background: #f0d9a8; color: #2b1f0c !important;
+            font-size: 15px; font-weight: 600; letter-spacing: .02em;
+            cursor: pointer; text-align: center; user-select: none;
+          }
+          .upload-in-drawer:active{ transform: scale(.985); }
+          CSS
+          cat > mobile-fix.js <<'JS'
+          (function(){
+            function inject(){
+              var drawer=document.getElementById('settings-drawer');
+              var input=document.getElementById('photos');
+              if(!drawer||!input) return false;
+              if(drawer.querySelector('.upload-in-drawer')) return true;
+              var lab=document.createElement('label');
+              lab.className='upload-in-drawer';
+              lab.setAttribute('for','photos');
+              lab.textContent='＋ 放入我的照片';
+              drawer.insertBefore(lab, drawer.firstChild);
+              return true;
+            }
+            var tries=0;
+            var t=setInterval(function(){ if(inject()||++tries>40) clearInterval(t); },250);
+            document.addEventListener('DOMContentLoaded',inject);
+          })();
+          JS
+          sed -i 's#</head>#<link rel="stylesheet" href="./mobile-fix.css"></head>#' index.html
+          sed -i 's#</body>#<script src="./mobile-fix.js"></script></body>#' index.html
       - name: fetch hand runtime and model
         run: |
           set -euo pipefail
@@ -44,5 +82,5 @@ jobs:
           git config user.name "xmas-bot"
           git config user.email "bot@users.noreply.github.com"
           printf '.nojekyll\n' > .nojekyll
-          git add -A index.html app.bundle.js christmas.css hand-worker.bundle.js custom-config.json vendor public .nojekyll
+          git add -A index.html app.bundle.js christmas.css hand-worker.bundle.js custom-config.json mobile-fix.css mobile-fix.js vendor public .nojekyll
           if git diff --cached --quiet; then echo "no changes"; else git commit -m "publish shiguang xmas tree site"; git push origin HEAD:main; fi
