@@ -1,0 +1,12 @@
+@media (max-width: 700px){
+  h1{ font-size: 13.5px !important; line-height: 1.5 !important; margin: 0 !important; }
+  label.upload-button{ display: none !important; }
+}
+.upload-in-drawer{
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  margin: 4px 0 14px; padding: 11px 16px; border-radius: 12px;
+  background: #f0d9a8; color: #2b1f0c !important;
+  font-size: 15px; font-weight: 600; letter-spacing: .02em;
+  cursor: pointer; text-align: center; user-select: none;
+}
+.upload-in-drawer:active{ transform: scale(.985); }
