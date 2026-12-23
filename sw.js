@@ -1,7 +1,8 @@
 // 拾光圣诞：手势资源加速（优先 gzip 流解压 + 本地缓存，失败回源）
 const CACHE = 'xmas-assets-v2';
-const GZ = { '/vendor/mediapipe/wasm/vision_wasm_internal.wasm': '/xmas-assets/vision_wasm_internal.wasm.gz',
-             '/public/models/hand_landmarker.task': '/xmas-assets/hand_landmarker.task.gz' };
+const BASE = '/christmas-tree/xmas-assets/';
+const GZ = { '/vendor/mediapipe/wasm/vision_wasm_internal.wasm': BASE + 'vision_wasm_internal.wasm.gz',
+             '/public/models/hand_landmarker.task': BASE + 'hand_landmarker.task.gz' };
 const TYPE = { '/vendor/mediapipe/wasm/vision_wasm_internal.wasm': 'application/wasm',
                '/public/models/hand_landmarker.task': 'application/octet-stream' };
 
